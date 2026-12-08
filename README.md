@@ -1,0 +1,98 @@
+# DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos
+
+<p align="center">
+  <a href="#"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
+  <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" alt="arXiv"></a>
+  <a href="#"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
+</p>
+
+DaCapo replaces a person in a long video with the character from a reference image, with no masks and no pose skeletons. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
+
+## Links
+
+| | |
+|---|---|
+| Project page | coming soon |
+| Paper (arXiv) | coming soon |
+| Model weights (Hugging Face) | coming soon |
+
+## Progress
+
+- [x] Single-GPU inference
+- [ ] Multi-GPU real-time inference
+- [ ] ComfyUI nodes
+- [ ] Training code
+
+## Quick start (single-GPU inference)
+
+### Requirements
+
+- Linux with one NVIDIA GPU with 80 GB of memory, and a driver that supports CUDA 12.8 or newer
+- Python 3.12, `git`, `ffmpeg` and `ffprobe`
+- About 100 GB of free disk space for model weights and environments
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Mahfaerac/DaCapo.git
+cd DaCapo/inference
+bash install.sh ./dacapo_env
+```
+
+`install.sh` creates three Python environments under `./dacapo_env`:
+- `main`, with PyTorch and the official [LTX-2](https://github.com/Lightricks/LTX-2) code;
+- `cudnn`, with cuDNN 9.15;
+- `vllm`, which serves the vision-language model.
+
+When it finishes, it prints the paths to pass to `dacapo.py`.
+
+### 2. Download weights
+
+**LTX-2.5 base model.** It comes from [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5). Accept the license on Hugging Face first.
+
+```bash
+export HF_TOKEN=YOUR_HUGGING_FACE_TOKEN
+./dacapo_env/envs/main/bin/hf download Lightricks/LTX-2.5 --local-dir models/LTX-2.5 \
+    diffusion_models/ltx-2.5-22b-dev-transformer-bf16.safetensors \
+    vae/ltx-2.5-video-vae-conv-bf16.safetensors \
+    vae/ltx-2.5-audio-vae-bf16.safetensors \
+    text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors
+```
+
+**DaCapo LoRA.** It will be on Hugging Face (link coming soon).
+
+**Vision-language model.** Put any multi-image vision-language model that vLLM can serve in `models/vlm/`.
+
+### 3. Run
+
+```bash
+E=./dacapo_env
+$E/envs/main/bin/python dacapo.py run \
+    --input INPUT.mp4 --ref REFERENCE.png --target "the young woman in a beige sweater" --work WORK \
+    --models models --vlm-model models/vlm --lora dacapo_r16_int8.safetensors \
+    --vllm $E/envs/vllm/bin/vllm --cudnn-lib $E/envs/cudnn/lib/python3.12/site-packages/nvidia/cudnn/lib
+```
+
+- `--target` is a short text description of the person to replace.
+- `--ref` is the reference image. Its width and height must both be multiples of 32.
+- The result is written to `WORK/out/final.mp4`.
+- If you run the same command again, it reuses the intermediate results it has already saved.
+
+Useful options:
+- `--start S --duration D`: process only part of the video, in seconds.
+- `--dims WxH`: output resolution, where both numbers are multiples of 32.
+- `--targets targets.json`: replace several people at once.
+
+Run `python dacapo.py run --help` to see every option.
+
+## Citation
+
+Coming soon.
+
+## License
+
+To be announced.
+
+## Acknowledgements
+
+DaCapo is built on [LTX-2](https://github.com/Lightricks/LTX-2) by Lightricks.
