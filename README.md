@@ -6,7 +6,9 @@
   <a href="#"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
 
-DaCapo replaces a person in a long video with the character from a reference image, with no masks and no pose skeletons. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
+DaCapo replaces people in a long video with characters given as reference images, with no masks and no pose skeletons. It takes one or more reference images, one per character, so several people can be replaced in the same video. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
+
+> **Note.** Quality may drop with more than 3 reference images.
 
 ## Links
 
@@ -20,7 +22,7 @@ DaCapo replaces a person in a long video with the character from a reference ima
 
 - [x] Single-GPU inference
 - [ ] Multi-GPU real-time inference
-- [ ] ComfyUI nodes
+- [x] ComfyUI nodes (one GPU with 16 GB, see [ComfyUI](#comfyui))
 - [ ] Training code
 
 ## Quick start (single-GPU inference)
@@ -42,7 +44,8 @@ bash install.sh ./dacapo_env
 `install.sh` creates three Python environments under `./dacapo_env`:
 - `main`, with PyTorch and the official [LTX-2](https://github.com/Lightricks/LTX-2) code;
 - `cudnn`, with cuDNN 9.15;
-- `vllm`, which serves the vision-language model.
+- `vllm`, which serves the vision-language model;
+- `decider`, with OpenCV and boxmot, which finds the keyframes.
 
 When it finishes, it prints the paths to pass to `dacapo.py`.
 
@@ -70,20 +73,33 @@ E=./dacapo_env
 $E/envs/main/bin/python dacapo.py run \
     --input INPUT.mp4 --ref REFERENCE.png --target "the young woman in a beige sweater" --work WORK \
     --models models --vlm-model models/vlm --lora dacapo_r16_int8.safetensors \
-    --vllm $E/envs/vllm/bin/vllm --cudnn-lib $E/envs/cudnn/lib/python3.12/site-packages/nvidia/cudnn/lib
+    --vllm $E/envs/vllm/bin/vllm --cudnn-lib $E/envs/cudnn/lib/python3.12/site-packages/nvidia/cudnn/lib \
+    --decider-python $E/envs/decider/bin/python
 ```
 
 - `--target` is a short text description of the person to replace.
-- `--ref` is the reference image. Its width and height must both be multiples of 32.
+- `--ref` is the reference image of the character. Its width and height must both be multiples of 32.
 - The result is written to `WORK/out/final.mp4`.
 - If you run the same command again, it reuses the intermediate results it has already saved.
 
 Useful options:
 - `--start S --duration D`: process only part of the video, in seconds.
 - `--dims WxH`: output resolution, where both numbers are multiples of 32.
-- `--targets targets.json`: replace several people at once.
+- `--targets targets.json`: replace several people at once, one reference image each. The file is a JSON list `[[description, reference image], ...]`, and each description must exclude the others, for example `the young woman in a green shirt (not the man in the olive jacket)`. Quality may drop with more than 3 reference images.
 
 Run `python dacapo.py run --help` to see every option.
+
+## ComfyUI
+
+The `comfyui/` folder has ComfyUI nodes that run the same pipeline on one GPU with 16 GB of memory. They use ComfyUI's own model loaders and offloading, and a Gemma 4 model in ComfyUI as the vision-language model (no vLLM).
+
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/Mahfaerac/DaCapo.git
+pip install -r DaCapo/comfyui/requirements.txt
+```
+
+Chain one **DaCapo Target** node per character, each with its own reference image. Quality may drop with more than 3 reference images. See [comfyui/README.md](comfyui/README.md) for the models, the nodes and notes on 16 GB cards.
 
 ## Citation
 
