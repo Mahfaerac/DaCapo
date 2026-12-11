@@ -1,4 +1,6 @@
-# DaCapo for ComfyUI
+# DaCapo for ComfyUI (experimental)
+
+> **Experimental.** These nodes are new and less tested than the single-GPU script `inference/dacapo.py`. Results can differ from it, and the nodes and their inputs may change.
 
 Character replacement in long, multi-shot videos with LTX-2.5, on one GPU with 16 GB of VRAM.
 

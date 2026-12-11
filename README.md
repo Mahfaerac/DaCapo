@@ -22,7 +22,7 @@ DaCapo replaces people in a long video with characters given as reference images
 
 - [x] Single-GPU inference
 - [ ] Multi-GPU real-time inference
-- [x] ComfyUI nodes (one GPU with 16 GB, see [ComfyUI](#comfyui))
+- [x] ComfyUI nodes, experimental (one GPU with 16 GB, see [ComfyUI](#comfyui-experimental))
 - [ ] Training code
 
 ## Quick start (single-GPU inference)
@@ -89,7 +89,9 @@ Useful options:
 
 Run `python dacapo.py run --help` to see every option.
 
-## ComfyUI
+## ComfyUI (experimental)
+
+> **Experimental.** The ComfyUI nodes are new and less tested than `inference/dacapo.py`. Results can differ from it, and the nodes and their inputs may change.
 
 The `comfyui/` folder has ComfyUI nodes that run the same pipeline on one GPU with 16 GB of memory. They use ComfyUI's own model loaders and offloading, and a Gemma 4 model in ComfyUI as the vision-language model (no vLLM).
 
