@@ -21,7 +21,6 @@ DaCapo replaces people in a long video with characters given as reference images
 ## Progress
 
 - [x] Single-GPU inference
-- [ ] Multi-GPU real-time inference
 - [x] ComfyUI nodes, experimental (one GPU with 16 GB, see [ComfyUI](#comfyui-experimental))
 - [ ] Training code
 
