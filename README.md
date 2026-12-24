@@ -1,20 +1,12 @@
 # DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Project-Page-coming%20soon-blue" alt="Project Page"></a>
   <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" alt="arXiv"></a>
   <a href="https://huggingface.co/mahfaerac/Dacapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
 
 DaCapo replaces people in a long video with characters given as reference images, with no masks and no pose skeletons. It takes one or more reference images, one per character, so several people can be replaced in the same video. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
-
-## Links
-
-| | |
-|---|---|
-| Project page | coming soon |
-| Paper (arXiv) | coming soon |
-| Model weights (Hugging Face) | [huggingface.co/mahfaerac/Dacapo](https://huggingface.co/mahfaerac/Dacapo) |
 
 ## Progress
 
