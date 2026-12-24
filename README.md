@@ -3,7 +3,7 @@
 <p align="center">
   <a href="#"><img src="https://img.shields.io/badge/Project-Page-coming%20soon-blue" alt="Project Page"></a>
   <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" alt="arXiv"></a>
-  <a href="https://huggingface.co/mahfaerac/Dacapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
+  <a href="https://huggingface.co/mahfaerac/DaCapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
 
 DaCapo replaces people in a long video with characters given as reference images, with no masks and no pose skeletons. It takes one or more reference images, one per character, so several people can be replaced in the same video. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
@@ -52,7 +52,7 @@ export HF_TOKEN=YOUR_HUGGING_FACE_TOKEN
     text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors
 ```
 
-**DaCapo LoRA.** Available on [Hugging Face](https://huggingface.co/mahfaerac/Dacapo).
+**DaCapo LoRA.** Available on [Hugging Face](https://huggingface.co/mahfaerac/DaCapo).
 
 **Vision-language model.** Put any multi-image vision-language model that vLLM can serve in `models/vlm/`.
 
@@ -99,7 +99,9 @@ Coming soon.
 
 ## License
 
-The code in this repository is licensed under the Apache License 2.0, see [LICENSE](LICENSE). The LTX-2.5 weights, the DaCapo LoRA and the other model files are covered by their own licenses.
+DaCapo's original contributions are released under the [Apache License 2.0](LICENSE) for non-commercial use with attribution. Third-party components retain their own licenses.
+
+The released model weights are a derivative of LTX-2.5 and are governed separately by the [LTX-2.x Community License Agreement](https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x), the license attached to the LTX-2.5 weights. Its terms also apply to derivatives such as LoRA adapters: keep the attribution notices, include the agreement when redistributing, and observe the commercial-use terms.
 
 ## Acknowledgements
 

@@ -32,7 +32,7 @@ pip install -r DaCapo/comfyui/requirements.txt
 | File | Folder | Loader |
 | --- | --- | --- |
 | `ltx-2.5-22b-dev-transformer-bf16.safetensors` | `models/diffusion_models` | Load Diffusion Model |
-| [DaCapo LoRA](https://huggingface.co/mahfaerac/Dacapo) (`*.safetensors`) | `models/loras` | DaCapo Load LoRA |
+| [DaCapo LoRA](https://huggingface.co/mahfaerac/DaCapo) (`*.safetensors`) | `models/loras` | DaCapo Load LoRA |
 | `gemma4-12b-with-proj-ltx-2.5-bf16.safetensors` (LTX-2.5 text encoder) | `models/text_encoders` | Load CLIP, type `ltxv` |
 | `gemma4_12b_int8_convrot.safetensors` (VLM) | `models/text_encoders` | Load CLIP, type `stable_diffusion` |
 | `ltx-2.5-video-vae-conv-bf16.safetensors` | `models/vae` | Load VAE |
