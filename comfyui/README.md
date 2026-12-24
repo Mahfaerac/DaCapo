@@ -2,9 +2,9 @@
 
 > **Experimental.** These nodes are new and less tested than the single-GPU script `inference/dacapo.py`. Results can differ from it, and the nodes and their inputs may change.
 
-Character replacement in long, multi-shot videos with LTX-2.5, on one GPU with 16 GB of VRAM.
+Character replacement in long, multi-shot videos with LTX-2.5, on one GPU. Tested on an RTX 4090 with 24 GB of VRAM.
 
-DaCapo replaces one or more people in a video with new characters given as reference pictures, one per character. Quality may drop with more than 3 reference pictures. It works in three
+DaCapo replaces one or more people in a video with new characters given as reference pictures, one per character. It works in three
 stages:
 
 1. **Plan keyframes (offline).** The video is cut into decision segments: hard cuts, scene drift and people entering.
@@ -32,7 +32,7 @@ pip install -r DaCapo/comfyui/requirements.txt
 | File | Folder | Loader |
 | --- | --- | --- |
 | `ltx-2.5-22b-dev-transformer-bf16.safetensors` | `models/diffusion_models` | Load Diffusion Model |
-| DaCapo LoRA (`*.safetensors`) | `models/loras` | DaCapo Load LoRA |
+| [DaCapo LoRA](https://huggingface.co/mahfaerac/Dacapo) (`*.safetensors`) | `models/loras` | DaCapo Load LoRA |
 | `gemma4-12b-with-proj-ltx-2.5-bf16.safetensors` (LTX-2.5 text encoder) | `models/text_encoders` | Load CLIP, type `ltxv` |
 | `gemma4_12b_int8_convrot.safetensors` (VLM) | `models/text_encoders` | Load CLIP, type `stable_diffusion` |
 | `ltx-2.5-video-vae-conv-bf16.safetensors` | `models/vae` | Load VAE |
@@ -56,12 +56,12 @@ retrained its upper layers for text encoding, so the VLM steps need a separate G
 **Writing target descriptions.** Describe each person as they look in the video. With several targets, each
 description must exclude the others, for example `the young woman in a green shirt (not the man in the olive jacket)`.
 
-**Reference pictures.** One per character: chain one DaCapo Target node per character. Quality may drop with more than 3 reference pictures. If a side is not a multiple of 32, it is cropped (centred) to one.
+**Reference pictures.** One per character: chain one DaCapo Target node per character. If a side is not a multiple of 32, it is cropped (centred) to one.
 
 **Re-running.** Each step stores its results in the job folder and reuses them. Changing the source settings in
 Prepare Video clears the later results, and changing the targets clears the plan.
 
-## 16 GB notes
+## Memory notes
 
 - Use a PyTorch build with CUDA 13 (cu130). comfy-kitchen then uses its CUDA kernels for the int8 VLM: the whole
   model stays on the card, with a peak of about 13.3 GB and about 9 tokens/s.

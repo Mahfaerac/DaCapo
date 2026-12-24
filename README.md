@@ -3,12 +3,10 @@
 <p align="center">
   <a href="#"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
   <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" alt="arXiv"></a>
-  <a href="#"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
+  <a href="https://huggingface.co/mahfaerac/Dacapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
 
 DaCapo replaces people in a long video with characters given as reference images, with no masks and no pose skeletons. It takes one or more reference images, one per character, so several people can be replaced in the same video. The rest of the scene stays as it is: motion, lighting, background, other people and audio.
-
-> **Note.** Quality may drop with more than 3 reference images.
 
 ## Links
 
@@ -16,13 +14,14 @@ DaCapo replaces people in a long video with characters given as reference images
 |---|---|
 | Project page | coming soon |
 | Paper (arXiv) | coming soon |
-| Model weights (Hugging Face) | coming soon |
+| Model weights (Hugging Face) | [huggingface.co/mahfaerac/Dacapo](https://huggingface.co/mahfaerac/Dacapo) |
 
 ## Progress
 
 - [x] Single-GPU inference
-- [x] ComfyUI nodes, experimental (one GPU with 16 GB, see [ComfyUI](#comfyui-experimental))
-- [ ] Training code
+- [x] ComfyUI nodes, experimental (tested on an RTX 4090 with 24 GB, see [ComfyUI](#comfyui-experimental))
+- [ ] Multi-GPU streaming parallel inference
+- [ ] Training code and data
 
 ## Quick start (single-GPU inference)
 
@@ -61,7 +60,7 @@ export HF_TOKEN=YOUR_HUGGING_FACE_TOKEN
     text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors
 ```
 
-**DaCapo LoRA.** It will be on Hugging Face (link coming soon).
+**DaCapo LoRA.** Available on [Hugging Face](https://huggingface.co/mahfaerac/Dacapo).
 
 **Vision-language model.** Put any multi-image vision-language model that vLLM can serve in `models/vlm/`.
 
@@ -84,7 +83,7 @@ $E/envs/main/bin/python dacapo.py run \
 Useful options:
 - `--start S --duration D`: process only part of the video, in seconds.
 - `--dims WxH`: output resolution, where both numbers are multiples of 32.
-- `--targets targets.json`: replace several people at once, one reference image each. The file is a JSON list `[[description, reference image], ...]`, and each description must exclude the others, for example `the young woman in a green shirt (not the man in the olive jacket)`. Quality may drop with more than 3 reference images.
+- `--targets targets.json`: replace several people at once, one reference image each. The file is a JSON list `[[description, reference image], ...]`, and each description must exclude the others, for example `the young woman in a green shirt (not the man in the olive jacket)`.
 
 Run `python dacapo.py run --help` to see every option.
 
@@ -92,7 +91,7 @@ Run `python dacapo.py run --help` to see every option.
 
 > **Experimental.** The ComfyUI nodes are new and less tested than `inference/dacapo.py`. Results can differ from it, and the nodes and their inputs may change.
 
-The `comfyui/` folder has ComfyUI nodes that run the same pipeline on one GPU with 16 GB of memory. They use ComfyUI's own model loaders and offloading, and a Gemma 4 model in ComfyUI as the vision-language model (no vLLM).
+The `comfyui/` folder has ComfyUI nodes that run the same pipeline on one GPU, tested on an RTX 4090 with 24 GB of memory. They use ComfyUI's own model loaders and offloading, and a Gemma 4 model in ComfyUI as the vision-language model (no vLLM).
 
 ```bash
 cd ComfyUI/custom_nodes
@@ -100,7 +99,7 @@ git clone https://github.com/Mahfaerac/DaCapo.git
 pip install -r DaCapo/comfyui/requirements.txt
 ```
 
-Chain one **DaCapo Target** node per character, each with its own reference image. Quality may drop with more than 3 reference images. See [comfyui/README.md](comfyui/README.md) for the models, the nodes and notes on 16 GB cards.
+Chain one **DaCapo Target** node per character, each with its own reference image. See [comfyui/README.md](comfyui/README.md) for the models, the nodes and memory notes.
 
 ## Citation
 
