@@ -99,7 +99,7 @@ Coming soon.
 
 ## License
 
-To be announced.
+The code in this repository is licensed under the Apache License 2.0, see [LICENSE](LICENSE). The LTX-2.5 weights, the DaCapo LoRA and the other model files are covered by their own licenses.
 
 ## Acknowledgements
 
