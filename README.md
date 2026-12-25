@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="#"><img src="https://img.shields.io/badge/Project-Page-coming%20soon-blue" alt="Project Page"></a>
-  <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b" alt="arXiv"></a>
+  <a href="https://arxiv.org/abs/2612.41409"><img src="https://img.shields.io/badge/arXiv-2612.41409-b31b1b" alt="arXiv"></a>
   <a href="https://huggingface.co/mahfaerac/DaCapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
 
@@ -95,7 +95,17 @@ Chain one **DaCapo Target** node per character, each with its own reference imag
 
 ## Citation
 
-Coming soon.
+If you use DaCapo, please cite [arXiv:2612.41409](https://arxiv.org/abs/2612.41409):
+
+```bibtex
+@article{gu2026dacapo,
+  title   = {DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos},
+  author  = {Gu, Shengrong and Guan, Peiyan and Bie, Yequan and Li, Duo and
+             Liu, Quande and Chen, Xi and Yi, Zili},
+  journal = {arXiv preprint arXiv:2612.41409},
+  year    = {2026}
+}
+```
 
 ## License
 
