@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos</title>
+  <meta name="description" content="DaCapo: an end-to-end, mask-free, pose-free framework for real-time minute-scale video character replacement." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #94a3b8;
+      --line: #e2e8f0;
+      --blue: #1e3a5f;
+      --blue-soft: #e8eff7;
+      --green: #117733;
+      --green-soft: #e8f5ed;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #332288;
+      --purple-soft: #edebfa;
+      --teal: #0f766e;
+      --teal-soft: #e4f6f4;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --maxw: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Accent */
+    .topbar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--teal) 50%, var(--green) 100%);
+    }
+
+    /* Hero */
+    header.hero {
+      padding: 58px 0 36px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, #eaf1f8 0%, var(--bg) 62%);
+    }
+    .venue-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1.title {
+      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      font-size: clamp(2rem, 4vw, 3.05rem);
+      line-height: 1.18;
+      margin: 0 auto 20px;
+      max-width: 920px;
+      color: var(--ink);
+    }
+    h1.title .brand { color: var(--blue); }
+
+    .authors {
+      font-size: 1.06rem;
+      margin: 0 auto 8px;
+      color: var(--ink);
+      max-width: 920px;
+    }
+    .authors span { margin: 0 8px; white-space: nowrap; }
+    .affils {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .affils span { margin: 0 12px; white-space: nowrap; }
+    .corr {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+    .corr a { color: var(--blue); text-decoration: none; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--blue); }
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: #162c49; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Highlight stats ribbon */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1.2;
+    }
+    .stat-val.green { color: var(--green); }
+    .stat-lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    section.alt { background: #ffffff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .sec-head { text-align: center; margin-bottom: 26px; }
+    .sec-head h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    .sec-head p {
+      margin: 0 auto;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Video card */
+    .video-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .video-shell video {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      background: #0f172a;
+    }
+    .video-cap {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 12px 0 4px;
+    }
+
+    /* Abstract */
+    .abstract-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 34px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+      font-size: 1.02rem;
+      color: #1e293b;
+      text-align: justify;
+    }
+
+    /* Interactive Wipe Slider */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    .slider-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #0f172a;
+      user-select: none;
+      touch-action: none;
+      margin: 0 auto;
+    }
+    .compare-stage.portrait { max-width: 460px; }
+    .compare-stage video {
+      width: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .compare-overlay {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 50%);
+    }
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.45);
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 4;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--blue);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .corner-tag {
+      position: absolute;
+      top: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .corner-tag.left { left: 14px; background: rgba(71, 85, 105, 0.9); }
+    .corner-tag.right { right: 14px; background: rgba(17, 119, 51, 0.92); }
+    .slider-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .ref-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .ref-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .ref-card img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      display: block;
+    }
+    .ref-card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .meta-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .meta-pill.green { background: var(--green-soft); color: var(--green); }
+    .meta-pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Method 3 cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .mcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 22px 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .mcard .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .mcard h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--ink); }
+    .mcard p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    /* Interactive Wavefront Pipeline */
+    .wf-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .wf-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .wf-aux-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .wf-aux {
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
+      font-size: 0.85rem;
+    }
+    .wf-aux strong { display: block; font-size: 0.82rem; font-family: monospace; margin-bottom: 2px; }
+    .wf-aux.purple { background: var(--purple-soft); border-color: var(--purple); }
+    .wf-aux.amber  { background: var(--amber-soft); border-color: #d97706; }
+    .wf-aux.teal   { background: var(--teal-soft); border-color: var(--teal); }
+    .wf-aux.blue   { background: var(--blue-soft); border-color: var(--blue); }
+
+    .wf-dit-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 1.08fr;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+    .wf-gpu {
+      border: 2px solid var(--blue);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+    .wf-gpu.out { border-color: var(--green); background: var(--green-soft); }
+    .wf-gpu-head { font-family: monospace; font-weight: 800; font-size: 0.88rem; color: var(--blue); }
+    .wf-gpu.out .wf-gpu-head { color: var(--green); }
+    .wf-gpu-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .wf-slot {
+      border-radius: 9px;
+      border: 1.5px dashed var(--line);
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .wf-slot.filled {
+      border-style: solid;
+      border-color: rgba(255,255,255,0.6);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+    }
+    .wf-slot small { font-weight: 500; font-size: 0.72rem; opacity: 0.92; }
+
+    .wf-gantt {
+      display: grid;
+      grid-template-columns: 62px repeat(8, 1fr);
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .wf-gantt .ghead {
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .wf-gantt .ghead.now { color: var(--blue); text-decoration: underline; }
+    .wf-gantt .gcell {
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+    .wf-gantt .gcell.now { outline: 2px solid var(--ink); }
+
+    .wf-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .wf-status {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .wf-status.steady { background: var(--green-soft); color: var(--green); }
+
+    /* Efficiency chart */
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+      margin-bottom: 24px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 130px;
+      gap: 14px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .bar-name { font-weight: 600; font-size: 0.94rem; }
+    .bar-name.ours { color: var(--green); font-weight: 800; }
+    .bar-track {
+      position: relative;
+      height: 28px;
+      border-radius: 8px;
+      background: #eef2f7;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.45s cubic-bezier(.22,1,.36,1);
+    }
+    .bar-val { font-family: monospace; font-weight: 700; font-size: 0.92rem; text-align: right; color: var(--muted); }
+    .bar-val.ours { color: var(--green); }
+    .rt-note { font-size: 0.84rem; color: var(--blue); font-weight: 600; margin-top: 8px; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td { padding: 12px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    thead th { background: #f1f5f9; color: var(--ink); font-weight: 700; }
+    tr.ours td { background: var(--blue-soft); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code / BibTeX */
+    .code-box {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+
+    footer {
+      text-align: center;
+      padding: 36px 24px 48px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+    }
+    footer a { color: var(--blue); text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .stats-grid, .cards-3, .wf-aux-row { grid-template-columns: repeat(2, 1fr); }
+      .wf-dit-row { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 140px 1fr 90px; }
+      .wf-gantt { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="venue-pill">Preprint · arXiv:2612.41409</div>
+      <h1 class="title"><span class="brand">DaCapo</span>: Unified Real-Time Character Replacement for Minute-Scale Videos</h1>
+
+      <div class="authors">
+        <span>Shengrong Gu<sup>1</sup></span>
+        <span>Peiyan Guan<sup>2</sup></span>
+        <span>Yequan Bie<sup>3</sup></span>
+        <span>Duo Li<sup>1</sup></span>
+        <span>Quande Liu<sup>2</sup></span>
+        <span>Xi Chen<sup>2</sup></span>
+        <span>Zili Yi<sup>1,&ast;</sup></span>
+      </div>
+      <div class="affils">
+        <span><sup>1</sup>Nanjing University</span>
+        <span><sup>2</sup>Online Video BU, Tencent</span>
+        <span><sup>3</sup>The Hong Kong University of Science and Technology</span>
+      </div>
+      <div class="corr">
+        <sup>&ast;</sup>Corresponding author: Zili Yi (<a href="mailto:yi@nju.edu.cn">yi@nju.edu.cn</a>)
+      </div>
+
+      <div class="actions">
+        <a class="btn primary" href="https://arxiv.org/abs/2612.41409" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Paper (arXiv)
+        </a>
+        <a class="btn" href="https://github.com/Mahfaerac/DaCapo" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.55v-2.17c-2.89.53-3.64-.71-3.87-1.36-.13-.33-.69-1.35-1.18-1.62-.4-.22-.98-.75-.01-.77.91-.01 1.56.84 1.78 1.19 1.04 1.74 2.69 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.56-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.29 1.18-3.09-.12-.29-.52-1.48.11-3.08 0 0 .97-.3 3.17 1.18a10.9 10.9 0 0 1 5.75 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.6.23 2.79.11 3.08.73.8 1.18 1.82 1.18 3.09 0 4.41-2.69 5.39-5.26 5.68.42.36.78 1.05.78 2.13v3.19c0 .3.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="btn" href="https://huggingface.co/mahfaerac/DaCapo" target="_blank" rel="noopener">
+          🤗 Weights (HF)
+        </a>
+        <a class="btn" href="#bibtex">BibTeX</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val green">27.3 FPS</div>
+          <div class="stat-lbl">Real-time 768p streaming (8×H100)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">Mask- &amp; Pose-Free</div>
+          <div class="stat-lbl">Unified IC-LoRA · 3D RoPE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">6.3–14.9×</div>
+          <div class="stat-lbl">Faster than 4-step baselines</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">Minute-Scale</div>
+          <div class="stat-lbl">10-minute continuous evaluation</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Promo Video -->
+  <section style="padding-top: 12px;">
+    <div class="container">
+      <div class="video-shell">
+        <video id="promoVideo" controls preload="metadata" playsinline>
+          <source src="media/DaCapo_promo_60s.mp4" type="video/mp4" />
+        </video>
+        <div class="video-cap">
+          <strong>60-Second Overview:</strong> Real-world wipe comparisons (multi-subject, cross-style 3D, non-human animal, fast action, talking head), live 1917 4-step wavefront denoising with dynamic noise, and 768p throughput benchmark.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="alt">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Abstract</h2>
+      </div>
+      <div class="abstract-box">
+        Video character replacement swaps people in a source video for reference identities while preserving motion, lighting, bystanders, and lip sync. Existing methods typically operate on short clips of 5–10 s and struggle to scale due to costly bidirectional attention, scarce paired long-video training data, and exposure bias in autoregressive generation. To address these challenges, we present <strong>DaCapo</strong>, an end-to-end, mask-free, and pose-free framework built around sparse anchoring and streaming synthesis, achieving minute-scale replacement from short-clip training. Within a single DiT adapted by one unified IC-LoRA, reference-guided anchoring establishes target identity anchors on keyframes, while source-guided temporal synthesis propagates the edit across successive video chunks conditioned on the anchor, the unmasked source stream, and its own history. Task-specific 3D RoPE layouts support this decoupled design, allowing target identity editing and background preservation to be coordinated without masks or pose skeletons. To bridge short-clip training and long-horizon inference, we combine reverse-paired real supervision, history corruption, and periodic anchor refresh to improve supervision quality and alleviate exposure bias. Finally, we pair four-step DMD with stage-aligned history conditioning and wavefront scheduling to emit one chunk per concurrent forward round after pipeline fill, reaching real-time 768p generation.
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Video Comparison Slider -->
+  <section id="compare">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Cases</h2>
+        <p>Drag the divider to compare Source vs. DaCapo.</p>
+      </div>
+
+      <div class="tabs" id="caseTabs">
+        <button class="tab-btn active" data-clip="01">Case 1</button>
+        <button class="tab-btn" data-clip="02">Case 2</button>
+        <button class="tab-btn" data-clip="03">Case 3</button>
+        <button class="tab-btn" data-clip="04">Case 4</button>
+        <button class="tab-btn" data-clip="06">Case 5</button>
+        <button class="tab-btn" data-clip="07">Case 6</button>
+        <button class="tab-btn" data-clip="08">Case 7</button>
+        <button class="tab-btn" data-clip="09">Case 8</button>
+      </div>
+
+      <div class="slider-wrap">
+        <div class="compare-stage" id="compareStage">
+          <video id="vidSrc" src="media/picks/01_src.mp4" autoplay loop muted playsinline></video>
+          <div class="compare-overlay" id="compareOverlay">
+            <video id="vidEdt" src="media/picks/01_edt.mp4" autoplay loop muted playsinline></video>
+          </div>
+          <span class="corner-tag left">SOURCE</span>
+          <span class="corner-tag right">DaCapo (Ours)</span>
+          <div class="compare-handle" id="compareHandle">
+            <div class="compare-knob">&harr;</div>
+          </div>
+        </div>
+        <div class="slider-controls" style="justify-content:center;">
+          <button class="btn" id="togglePlayBtn" style="padding: 6px 16px; font-size: 0.86rem;">Pause</button>
+          <button class="btn" id="toggleMuteBtn" style="padding: 6px 16px; font-size: 0.86rem;">Unmute Audio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Highlights -->
+  <section class="alt">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Key Design</h2>
+        <p>Decoupling sparse spatial editing from continuous temporal propagation inside a single DiT backbone.</p>
+      </div>
+      <div class="cards-3">
+        <div class="mcard">
+          <span class="badge" style="background: var(--blue-soft); color: var(--blue);">Unified IC-LoRA</span>
+          <h3>Sparse Anchoring &amp; 3D RoPE</h3>
+          <p>One DiT executes both reference-guided anchoring (image mode) and source-guided temporal synthesis (video mode) in a shared latent space—zero pixel decoding overhead, zero masks, zero pose skeletons.</p>
+        </div>
+        <div class="mcard">
+          <span class="badge" style="background: var(--purple-soft); color: var(--purple);">Long-Horizon Stability</span>
+          <h3>Short-Train, Long-Infer</h3>
+          <p>Reverse-paired real supervision, history corruption during short-clip training, and periodic anchor refresh alleviate exposure bias and support multi-shot, minute-scale videos.</p>
+        </div>
+        <div class="mcard">
+          <span class="badge" style="background: var(--green-soft); color: var(--green);">Real-Time Streaming</span>
+          <h3>4-Step DMD2 Wavefront</h3>
+          <p>Stage-aligned history conditioning lets 4 DiT GPUs advance staggered 2s chunks concurrently, exchanging only ~1 MB boundary tails to emit one chunk every 1.76 s (27.3 FPS @ 768p).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 8-GPU Wavefront Pipeline -->
+  <section id="wavefront">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Interactive 8×H100 Wavefront Pipeline</h2>
+        <p>Step through the exact 4-step DMD2 noise schedule <code>{1.0 → 0.9375 → 0.8333 → 0.625 → 0.0}</code> and watch staggered 2s chunks move concurrently across GPUs 1–4.</p>
+      </div>
+
+      <div class="wf-card">
+        <div class="wf-label">Asynchronous Auxiliary GPUs (off the critical DiT path)</div>
+        <div class="wf-aux-row">
+          <div class="wf-aux purple"><strong>GPU 5 · VLM Prompting</strong>Gemma-4-31B-it (vLLM, FP8)</div>
+          <div class="wf-aux amber"><strong>GPU 6 · Anchoring</strong>4-step Anchor DiT → latent z<sub>anc</sub></div>
+          <div class="wf-aux teal"><strong>GPU 7 · Text Encoder</strong>Visibility-aware prompt embeddings</div>
+          <div class="wf-aux blue"><strong>GPU 8 · Streaming VAE</strong>Causal 3D conv-VAE + audio mux</div>
+        </div>
+
+        <div class="wf-label" style="color: var(--green);">Synthesis DiT Wavefront (4×H100, BF16 merged)</div>
+        <div class="wf-dit-row" id="wfDitRow"></div>
+
+        <div class="wf-label">Round-by-Round Schedule (each cell = one 2s / 48-frame chunk)</div>
+        <div class="wf-gantt" id="wfGantt"></div>
+
+        <div class="wf-toolbar">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn primary" id="wfPlayBtn" style="padding:7px 16px; font-size:0.86rem;">Play</button>
+            <button class="btn" id="wfStepBtn" style="padding:7px 16px; font-size:0.86rem;">Step Round +1</button>
+            <button class="btn" id="wfResetBtn" style="padding:7px 16px; font-size:0.86rem;">Reset</button>
+          </div>
+          <div class="wf-status" id="wfStatus">Round r = 0 · Pipeline Fill (warmup)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Efficiency & Results -->
+  <section class="alt" id="results">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Efficiency &amp; Long-Horizon Ablation</h2>
+        <p>768p end-to-end streaming benchmark (FlashAttention-3) and 10-minute continuous ablation across three sequences.</p>
+      </div>
+
+      <div class="chart-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+          <strong style="font-size:1.05rem;">768p Inference Efficiency (4-Step)</strong>
+          <div class="tabs" style="margin:0;">
+            <button class="tab-btn active" data-metric="fps" style="padding:5px 14px; font-size:0.84rem;">Throughput (FPS ↑)</button>
+            <button class="tab-btn" data-metric="time" style="padding:5px 14px; font-size:0.84rem;">Time / 5s (s ↓)</button>
+          </div>
+        </div>
+        <div id="effChart"></div>
+        <div class="rt-note" id="effNote">Dashed benchmark: 24 FPS native real-time playback. DaCapo achieves 27.3 FPS steady-state (6.3–14.9× faster than 4-step Ulysses baselines).</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Variant (10-min ablation)</th>
+              <th>Subject DINO ↑</th>
+              <th>Bg PSNR ↑</th>
+              <th>Bg SSIM ↑</th>
+              <th>Sync-C ↑</th>
+              <th>Sync-D ↓</th>
+              <th>Seam Error ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ours">
+              <td>Full Method (Ours)</td>
+              <td>0.6046</td>
+              <td>34.26</td>
+              <td>0.9734</td>
+              <td>5.757</td>
+              <td>8.055</td>
+              <td>1.796</td>
+            </tr>
+            <tr>
+              <td>w/o Anchor Refresh</td>
+              <td>0.6079</td>
+              <td>28.66</td>
+              <td>0.9675</td>
+              <td>5.939</td>
+              <td>7.940</td>
+              <td>1.643</td>
+            </tr>
+            <tr>
+              <td>w/o History Corruption</td>
+              <td>0.5076</td>
+              <td>24.62</td>
+              <td>0.9371</td>
+              <td>5.168</td>
+              <td>8.391</td>
+              <td>2.205</td>
+            </tr>
+            <tr>
+              <td>w/o History Propagation</td>
+              <td>0.6021</td>
+              <td>34.38</td>
+              <td>0.9735</td>
+              <td>5.471</td>
+              <td>8.317</td>
+              <td>6.987</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start & BibTeX -->
+  <section id="bibtex">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Quick Start &amp; Citation</h2>
+        <p>Single-GPU inference and experimental ComfyUI nodes are available on <a href="https://github.com/Mahfaerac/DaCapo" target="_blank" rel="noopener">GitHub</a>; weights are hosted on <a href="https://huggingface.co/mahfaerac/DaCapo" target="_blank" rel="noopener">Hugging Face</a>.</p>
+      </div>
+
+      <div class="code-box" style="margin-bottom: 18px;">
+        <button class="copy-btn" onclick="copyCode('qsCode', this)">Copy</button>
+        <pre id="qsCode" style="margin:0;">git clone https://github.com/Mahfaerac/DaCapo.git
+cd DaCapo/inference
+bash install.sh ./dacapo_env</pre>
+      </div>
+
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode('bibCode', this)">Copy</button>
+        <pre id="bibCode" style="margin:0;">@article{gu2026dacapo,
+  title   = {DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos},
+  author  = {Gu, Shengrong and Guan, Peiyan and Bie, Yequan and Li, Duo and
+             Liu, Quande and Chen, Xi and Yi, Zili},
+  journal = {arXiv preprint arXiv:2612.41409},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p style="margin:0 0 6px;"><strong>DaCapo</strong> is built on <a href="https://github.com/Lightricks/LTX-2" target="_blank" rel="noopener">LTX-2</a> by Lightricks.</p>
+      <p style="margin:0;">Code: Apache License 2.0 (non-commercial with attribution) · Weights: LTX-2.x Community License Agreement.</p>
+    </div>
+  </footer>
+
+  <script>
+    // --- Interactive Split-Screen Video Comparison Slider ---
+    const CLIPS = {
+      '01': { portrait: false },
+      '02': { portrait: false },
+      '03': { portrait: true  },
+      '04': { portrait: false },
+      '06': { portrait: true  },
+      '07': { portrait: false },
+      '08': { portrait: true  },
+      '09': { portrait: false }
+    };
+
+    const stage = document.getElementById('compareStage');
+    const overlay = document.getElementById('compareOverlay');
+    const handle = document.getElementById('compareHandle');
+    const vidSrc = document.getElementById('vidSrc');
+    const vidEdt = document.getElementById('vidEdt');
+    const togglePlayBtn = document.getElementById('togglePlayBtn');
+    const toggleMuteBtn = document.getElementById('toggleMuteBtn');
+
+    function setSlider(pct) {
+      pct = Math.max(2, Math.min(98, pct));
+      overlay.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      handle.style.left = `${pct}%`;
+    }
+
+    let dragging = false;
+    function moveFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      setSlider(((clientX - rect.left) / rect.width) * 100);
+    }
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      moveFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', (e) => { if (dragging) moveFromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+
+    // Keep both videos tightly synced
+    setInterval(() => {
+      if (!vidSrc.paused && Math.abs(vidSrc.currentTime - vidEdt.currentTime) > 0.12) {
+        vidEdt.currentTime = vidSrc.currentTime;
+      }
+    }, 250);
+
+    togglePlayBtn.addEventListener('click', () => {
+      if (vidSrc.paused) {
+        vidSrc.play(); vidEdt.play();
+        togglePlayBtn.textContent = 'Pause';
+      } else {
+        vidSrc.pause(); vidEdt.pause();
+        togglePlayBtn.textContent = 'Play';
+      }
+    });
+
+    toggleMuteBtn.addEventListener('click', () => {
+      vidEdt.muted = !vidEdt.muted;
+      toggleMuteBtn.textContent = vidEdt.muted ? 'Unmute Audio' : 'Mute Audio';
+    });
+
+    function selectClip(key) {
+      const info = CLIPS[key];
+      stage.classList.toggle('portrait', info.portrait);
+      const wasMuted = vidEdt.muted;
+      vidSrc.src = `media/picks/${key}_src.mp4`;
+      vidEdt.src = `media/picks/${key}_edt.mp4`;
+      vidEdt.muted = wasMuted;
+      vidSrc.currentTime = 0; vidEdt.currentTime = 0;
+      vidSrc.play().catch(() => {}); vidEdt.play().catch(() => {});
+      togglePlayBtn.textContent = 'Pause';
+      setSlider(50);
+    }
+
+    document.querySelectorAll('#caseTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#caseTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectClip(btn.dataset.clip);
+      });
+    });
+    selectClip('01');
+
+    // --- Interactive 8-GPU Wavefront Pipeline ---
+    const SIGMAS = ['1.000→0.938', '0.938→0.833', '0.833→0.625', '0.625→0.000'];
+    const C_COLORS = ['#2563eb', '#7c3aed', '#0d9488', '#d97706', '#dc2626', '#4f46e5', '#059669', '#ea580c'];
+    let wfRound = 3; // start at full pipeline so it looks great immediately
+    let wfTimer = null;
+
+    function renderWavefront() {
+      const ditRow = document.getElementById('wfDitRow');
+      let ditHtml = '';
+      for (let s = 0; s < 4; s++) {
+        const k = wfRound - s;
+        const active = k >= 0;
+        const col = active ? C_COLORS[k % C_COLORS.length] : '#f8fafc';
+        ditHtml += `
+          <div class="wf-gpu">
+            <div>
+              <div class="wf-gpu-head">GPU ${s + 1}</div>
+              <div class="wf-gpu-sub">σ: ${SIGMAS[s]}</div>
+            </div>
+            <div class="wf-slot ${active ? 'filled' : ''}" style="background:${active ? col : '#f8fafc'}">
+              ${active ? `Chunk ${k}<small>step ${s} · 3-latent tail</small>` : '<span style="color:#94a3b8;font-weight:500;">Filling…</span>'}
+            </div>
+          </div>`;
+      }
+      const emitted = Math.max(0, wfRound - 2);
+      const outK = wfRound - 3;
+      ditHtml += `
+        <div class="wf-gpu out">
+          <div>
+            <div class="wf-gpu-head">OUTPUT</div>
+            <div class="wf-gpu-sub">1 chunk / 1.76 s</div>
+          </div>
+          <div class="wf-slot ${emitted > 0 ? 'filled' : ''}" style="background:${emitted > 0 ? '#117733' : '#fff'}">
+            ${emitted > 0 ? `Emit C${outK}<small>${emitted} emitted total</small>` : '<span style="color:#117733;font-weight:600;">Warmup</span>'}
+          </div>
+        </div>`;
+      ditRow.innerHTML = ditHtml;
+
+      const gantt = document.getElementById('wfGantt');
+      let gHtml = '<div class="ghead"></div>';
+      for (let r = 0; r < 8; r++) {
+        gHtml += `<div class="ghead ${r === wfRound ? 'now' : ''}">r=${r}</div>`;
+      }
+      for (let s = 0; s < 4; s++) {
+        gHtml += `<div class="ghead" style="text-align:left;">GPU ${s + 1}</div>`;
+        for (let r = 0; r < 8; r++) {
+          const k = r - s;
+          const show = k >= 0 && r <= wfRound;
+          const col = show ? C_COLORS[k % C_COLORS.length] : '';
+          gHtml += `<div class="gcell ${r === wfRound && show ? 'now' : ''}" style="${show ? `background:${col};border-color:${col};` : ''}">${show ? `C${k}` : ''}</div>`;
+        }
+      }
+      gantt.innerHTML = gHtml;
+
+      const st = document.getElementById('wfStatus');
+      const steady = wfRound >= 3;
+      st.className = 'wf-status' + (steady ? ' steady' : '');
+      st.textContent = steady
+        ? `Round r = ${wfRound} · STEADY STATE (27.3 FPS @ 768p · ${emitted} chunks emitted)`
+        : `Round r = ${wfRound} · Pipeline Fill (warmup ${wfRound + 1}/4)`;
+    }
+
+    document.getElementById('wfStepBtn').addEventListener('click', () => {
+      wfRound = (wfRound + 1) % 8;
+      renderWavefront();
+    });
+    document.getElementById('wfResetBtn').addEventListener('click', () => {
+      wfRound = 0;
+      renderWavefront();
+    });
+    const wfPlayBtn = document.getElementById('wfPlayBtn');
+    wfPlayBtn.addEventListener('click', () => {
+      if (wfTimer) {
+        clearInterval(wfTimer); wfTimer = null;
+        wfPlayBtn.textContent = 'Play';
+      } else {
+        wfPlayBtn.textContent = 'Pause';
+        wfTimer = setInterval(() => { wfRound = (wfRound + 1) % 8; renderWavefront(); }, 1100);
+      }
+    });
+    renderWavefront();
+
+    // --- Interactive Efficiency Bar Chart (Table 4) ---
+    const EFF_DATA = [
+      { name: 'MoCha (4-step, 8×H100)',       fps: 1.83, time: 43.6, ours: false },
+      { name: 'Wan-Animate (4-step, 8×H100)', fps: 3.10, time: 25.8, ours: false },
+      { name: 'SCAIL-2 (4-step, 8×H100)',     fps: 4.21, time: 19.0, ours: false },
+      { name: 'MiniMax-H3 (4-step, 8×H100)',  fps: 4.35, time: 27.6, ours: false },
+      { name: 'DaCapo (Ours, 8×H100)',        fps: 27.3, time: 4.4,  ours: true  },
+    ];
+
+    function renderEffChart(metric) {
+      const box = document.getElementById('effChart');
+      const note = document.getElementById('effNote');
+      const maxVal = metric === 'fps' ? 30 : 48;
+      let html = '';
+      EFF_DATA.forEach(d => {
+        const val = d[metric];
+        const pct = Math.max(2, (val / maxVal) * 100);
+        const col = d.ours ? '#117733' : '#94a3b8';
+        const txt = metric === 'fps' ? `${val.toFixed(d.ours ? 1 : 2)} FPS` : `${val.toFixed(1)} s`;
+        html += `
+          <div class="bar-row">
+            <div class="bar-name ${d.ours ? 'ours' : ''}">${d.name}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${col};"></div>
+            </div>
+            <div class="bar-val ${d.ours ? 'ours' : ''}">${txt}</div>
+          </div>`;
+      });
+      box.innerHTML = html;
+      note.textContent = metric === 'fps'
+        ? 'Native 24 FPS real-time threshold: DaCapo sustains 27.3 FPS steady-state (6.3–14.9× faster than 4-step Ulysses baselines).'
+        : 'Lower is better: Time to produce a 5 s clip (120 frames at 24 FPS or 80 frames at 16 FPS) at 768p.';
+    }
+
+    document.querySelectorAll('.tabs .tab-btn[data-metric]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs .tab-btn[data-metric]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderEffChart(btn.dataset.metric);
+      });
+    });
+    renderEffChart('fps');
+
+    // --- Copy helper ---
+    function copyCode(id, btn) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+  </script>
+</body>
+</html>

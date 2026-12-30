@@ -1,7 +1,7 @@
 # DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Project-Page-coming%20soon-blue" alt="Project Page"></a>
+  <a href="https://mahfaerac.github.io/DaCapo/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
   <a href="https://arxiv.org/abs/2612.41409"><img src="https://img.shields.io/badge/arXiv-2612.41409-b31b1b" alt="arXiv"></a>
   <a href="https://huggingface.co/mahfaerac/DaCapo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-yellow" alt="Hugging Face Model"></a>
 </p>
